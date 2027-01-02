@@ -16,7 +16,11 @@ PROJECTS = [
     dict(slug="waguwagu", color="var(--amber)", title="waguwagu", ko="와구와구", per="25.12 — 26.01",
          type="부트캠프 팀 프로젝트, 4명", thumb="wagu-1.webp",
          summary="최대 5명이 함께 즐기는 팩맨 기반 실시간 멀티플레이 웹 게임",
-         tags=["NestJS", "Socket.IO", "Redis(Valkey)", "DynamoDB", "RDS MySQL", "CloudFormation", "Amazon EKS", "Kubernetes"]),
+         tags=["NestJS", "Socket.IO", "Redis(Valkey)", "DynamoDB", "Aurora MySQL", "CloudFormation", "Amazon EKS", "Kubernetes"]),
+    dict(slug="gitnote", color="var(--acc)", title="GitNote", ko="깃노트", per="25.11 — 25.12",
+         type="부트캠프 팀 프로젝트, 6명", thumb="",
+         summary="GitHub 커밋을 조회해 AI 보고서로 정리해 주는 웹 서비스",
+         tags=["Java", "Spring Boot", "Spring Cloud AWS", "Amazon S3", "JavaScript"]),
     dict(slug="memorise", color="var(--blue)", title="MEMORISE", ko="메모라이즈", per="25.03 — 25.06",
          type="졸업작품, 3명", thumb="mem-7.webp",
          summary="손글씨 수식을 인식하고 계산까지 해 주는 Android 필기 앱",
@@ -35,12 +39,13 @@ ICONS = {
  "folder": '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/>',
  "case": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
  "phone": '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+ "web": '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18M8 13.5l-2 1.5 2 1.5M16 13.5l2 1.5-2 1.5"/>',
  "game": '<rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/>',
 }
 def ic(name):
     return f'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
 for p in PROJECTS:
-    p["icon"] = "game" if p["slug"] == "waguwagu" else "phone"
+    p["icon"] = {"waguwagu": "game", "gitnote": "web"}.get(p["slug"], "phone")
 
 
 def page(fname, title, body, side, desc, crumb, toc=None):
@@ -249,7 +254,7 @@ page("experience.html", f"교육 및 활동 · {NAME} 포트폴리오", """
 # ---------- waguwagu ----------
 detail(P["waguwagu"], "팀 프로젝트, 4명",
  [("GitHub 저장소", "https://github.com/orgs/ms-waguwagu/repositories")],
- "Backend · Frontend · DB Migration. WebSocket 게임 서버 연결, Redis 락 기반 매칭 중복 방지, 세션 복구 watchdog, 랭킹, CloudFormation·K8s 인프라 구성",
+ "Backend · Frontend · DB Migration. Socket.IO 게임 서버 연결, 게임 중 접속 끊김 처리, Redis 락 기반 매칭 중복 방지, 랭킹(DynamoDB → Aurora MySQL), CloudFormation·K8s 인프라 구성",
  [
  ("overview", "프로젝트 개요", '''<blockquote>팩맨을 바탕으로 최대 5명이 함께 즐기는 실시간 멀티플레이 웹 게임</blockquote>
 <p>멋쟁이사자처럼 클라우드 엔지니어링 4기 최종 프로젝트입니다. 기존 공개 코드는 고칠 범위가 커서 팀에서 게임을 <strong>새로 구현</strong>했고, 매칭 서버와 게임 서버를 분리해 실시간 매칭, 게임 진행, 결과 저장과 랭킹을 <strong>AWS 위에</strong> 구성했습니다.</p>
@@ -260,35 +265,36 @@ detail(P["waguwagu"], "팀 프로젝트, 4명",
 <div><dt>WebSocket</dt><dd>프론트엔드와 NestJS 게임 서버를 WebSocket으로 연결하고, 게임 엔진·맵·렌더러 코드를 나눠 서버 상태를 화면에 그리는 구조를 만들었습니다.</dd></div>
 <div><dt>매칭 → 게임</dt><dd>매칭 서버와 게임 서버 사이의 연결 흐름을 정리했습니다. 게임이 끝나면 게임 서버가 매칭 서버의 내부 API(<code>/internal/game-finished</code>)로 종료를 알리고, 같은 방의 종료 알림이 두 번 가지 않도록 막았습니다.</dd></div>
 <div><dt>로그인 유지</dt><dd>OAuth 로그인 상태를 게임 화면까지 유지하고, 게임이 끝난 뒤 플레이어 상태가 다시 대기로 돌아오도록 수정했습니다.</dd></div>
-<div><dt>랭킹</dt><dd>주간 랭킹 첫 버전을 DynamoDB로 만들고, 메인 화면에 주간 TOP 10을 보여 주는 화면을 구현했습니다.</dd></div>
-<div><dt>DB 이전</dt><dd>운영 DB를 RDS MySQL로 옮기면서 RDS CloudFormation 템플릿을 작성하고, K8s의 DB 설정을 운영 환경에 맞게 정리했습니다. DB 비밀번호는 Secrets Manager에서 받도록 바꾸고, 팀원 설정과 충돌한 DB YAML을 합쳤습니다.</dd></div>
+<div><dt>랭킹</dt><dd>주간 랭킹 첫 버전을 DynamoDB로 만들고, 메인 화면에 주간 TOP 10을 보여 주는 화면을 구현했습니다. 이후 재해 복구를 위한 멀티리전 구성을 준비하며 팀에서 Aurora MySQL로 전환할 때, TypeORM으로 게임 결과 저장과 랭킹 조회를 옮겼습니다.</dd></div>
+<div><dt>DB 이전</dt><dd>운영 DB를 RDS로 옮기는 초기 CloudFormation 템플릿을 작성하고, K8s의 DB 설정을 운영 환경에 맞게 정리했습니다. DB 비밀번호는 Secrets Manager에서 받도록 바꾸고, 팀원 설정과 충돌한 DB YAML을 합쳤습니다.</dd></div>
 <div><dt>게임 화면</dt><dd>점수, 타이머, 팩맨 입 애니메이션을 추가했습니다.</dd></div>
 </dl>
 <h3>AWS 인프라 (IaC)</h3>
 <dl class="kv">
-<div><dt>CloudFormation</dt><dd>매칭 VPC, 게임 서버 보안 그룹, 매칭 대기열·락용 ElastiCache(Valkey), DynamoDB, ECR, 운영용 RDS MySQL 템플릿을 작성했습니다.</dd></div>
+<div><dt>CloudFormation</dt><dd>매칭 VPC, 게임 서버 보안 그룹, 매칭 대기열·락용 ElastiCache(Valkey), DynamoDB, ECR, 초기 RDS 템플릿을 작성했습니다.</dd></div>
 <div><dt>Kubernetes</dt><dd>EKS에 올릴 K8s 리소스와 운영 DB·SQS 설정을 구성하고, 매칭 서버용 내부 로드밸런서 서비스를 추가했습니다.</dd></div>
 <div><dt>생성·삭제 자동화</dt><dd>자원을 한 번에 지우는 destroy 스크립트를 추가하고, DB 삭제 시 최종 스냅샷이 남지 않도록 설정했습니다. 자동화 명령어로 EKS 클러스터와 관련 자원을 만들고 지웠습니다.</dd></div>
 <div><dt>배포 갱신</dt><dd>게임 서버 코드를 고친 뒤 해당 Pod를 삭제해 새 이미지로 다시 띄웠습니다.</dd></div>
 </dl>'''),
  ("trouble", "문제 해결",
+  case("게임 도중 한 명의 접속이 끊기면 같은 방 전체가 멈추는 문제",[
+   ("상황","실시간 게임이라 한 명의 연결이 끊겨도 같은 방의 모두에게 영향을 줬습니다. 플레이어를 쫓던 유령은 대상이 사라지면 경로를 찾지 못했고, 게임 중 새로고침을 하면 그 사람의 점수가 점수판에 전달되지 않아 방 전체가 멈췄습니다. 매칭 도중 연결이 끊기면 게임이 시작되지 않기도 했습니다."),
+   ("원인","증상은 달랐지만 한 사람의 연결 상태를 브라우저, 게임 서버, 매칭 서버가 서로 다르게 알고 있다는 점이 같았습니다."),
+   ("해결","새로고침하거나 탭을 닫을 때 브라우저가 <code>sendBeacon</code>으로 퇴장 요청을 보내게 했습니다. 게임 서버는 나간 플레이어를 방에서 정리하고 남은 사람들에게 최신 상태를 다시 보내 게임이 이어지게 했습니다. 방 정보 없이 게임 페이지에 들어오면 홈으로 보내고, 방 정보가 없으면 방 입장 요청(<code>join-room</code>)을 보내지 않게 막았습니다. 로그인 토큰은 httpOnly 쿠키에 저장해 새로고침해도 로그인이 유지되게 했습니다. 유령은 팀원과 함께 BFS 경로 탐색을 보완해, 방에 남아 있는 플레이어 중에서 대상을 고르고 쫓을 사람이 없으면 무작위 위치로 움직이게 했습니다."),
+   ("결과","한 명이 나가거나 새로고침해도 남은 플레이어의 게임이 이어지게 했습니다.")]) +
+  case("나간 플레이어가 '게임 중' 상태로 남아 다시 매칭할 수 없는 문제",[
+   ("상황","게임이 비정상 종료되면 매칭 서버의 Redis에 플레이어 상태가 IN_GAME으로 남아 다시 대기열에 들어갈 수 없었습니다."),
+   ("해결","처음에는 게임 서버가 5초마다 접속 신호를 보내고 30초 동안 신호가 없으면 상태를 되돌리는 방식을 시도했습니다. 이후 더 단순하게, 대기열에 다시 들어오는 시점에 남아 있는 IN_GAME 상태를 확인하고 IDLE로 초기화하도록 바꿨습니다."),
+   ("결과","게임이 끊긴 플레이어도 바로 다시 매칭할 수 있게 됐습니다.")]) +
   case("매칭 서버가 여러 개일 때 같은 플레이어가 중복 매칭되는 문제",[
    ("상황","매칭 서버는 1초마다 대기열을 확인해 방을 만드는데, EKS에서 매칭 서버 Pod가 여러 개 뜨면 각 Pod가 같은 대기열을 동시에 처리할 수 있었습니다. 그러면 같은 플레이어가 두 방에 들어가거나 게임 서버가 중복으로 할당될 수 있었습니다."),
    ("해결","Redis의 <code>SET NX EX</code>로 클러스터 전체에서 하나만 잡을 수 있는 리더 락을 만들었습니다. 락을 잡은 Pod만 매칭을 실행하고, TTL을 2초로 둬서 그 Pod가 죽어도 다른 Pod가 이어받도록 했습니다."),
    ("결과","같은 시점에 여러 Pod가 매칭을 시작하지 않게 했습니다."),
    ("남은 과제","락을 작업이 끝날 때 풀지 않고 TTL로만 만료시켜서, 매칭 한 번이 2초를 넘기면 다른 Pod가 락을 잡아 동시에 실행될 수 있습니다. 작업 시간을 재고 락 연장이나 작업 후 해제를 넣는 것을 다음 개선으로 남겼습니다.")]) +
-  case("게임이 비정상 종료되면 플레이어가 '게임 중' 상태에 묶이는 문제",[
-   ("상황","브라우저를 닫거나 게임 서버가 끊기면 종료 알림이 오지 않아, 플레이어 상태가 IN_GAME으로 남아 다시 매칭을 할 수 없었습니다."),
-   ("해결","게임 서버가 5초마다 매칭 서버로 heartbeat를 보내도록 하고, 매칭 서버에는 10초마다 세션을 훑는 watchdog을 추가했습니다. 30초 넘게 heartbeat가 없는 IN_GAME 세션은 IDLE로 되돌립니다. watchdog도 리더 락을 걸어 한 Pod에서만 돌게 했습니다."),
-   ("결과","게임이 끊긴 플레이어도 잠시 뒤 다시 매칭할 수 있게 됐습니다.")]) +
   case("매칭은 끝났는데 일부 플레이어만 게임 화면으로 넘어가는 문제",[
    ("상황","서버에서는 매칭이 완료됐지만 브라우저가 게임 화면으로 전환되지 않았습니다. 처음에는 팀과 함께 소켓 ID를 지정해 <code>match_found</code> 이벤트를 보내도록 고쳤는데, 매칭 서버 Pod가 여러 개가 되자 다시 일부 플레이어에게만 알림이 갔습니다. 플레이어가 연결된 Pod와 매칭을 끝낸 Pod가 달라, 소켓 ID 목록이 Pod마다 따로 있었기 때문입니다."),
    ("해결","매칭 서버에 Socket.IO Redis Adapter를 붙여 Pod끼리 이벤트를 주고받게 하고, 소켓 ID 대신 사용자별 room(<code>user:{userId}</code>)으로 알림을 보내도록 바꿨습니다."),
-   ("결과","플레이어가 어느 Pod에 연결돼 있어도 매칭 완료 알림을 받고 게임 화면으로 넘어가게 했습니다.")]) +
-  case("새로고침·뒤로가기 한 번에 같은 방 플레이어들의 게임까지 끝나는 문제",[
-   ("상황","게임 중 새로고침이나 뒤로가기를 누르면 사용자 정보가 바뀐 채로 방에 다시 들어가, 같은 방의 다른 플레이어들까지 게임이 비정상 종료됐습니다."),
-   ("해결","게임 페이지에 들어올 때 방 정보가 없으면 홈으로 보내고, 방 정보 없이는 방 입장 요청(<code>join-room</code>)을 보내지 않게 막았습니다. 새로고침이나 탭 닫기는 게임 이탈로 처리해 서버에 알리고, 남아 있던 방 정보는 지웠습니다. 로그인 토큰은 httpOnly 쿠키에 저장해 새로고침해도 로그인이 유지되게 했습니다."),
-   ("결과","한 명이 새로고침해도 다른 플레이어의 게임은 이어지게 했습니다.")])),
+   ("결과","플레이어가 어느 Pod에 연결돼 있어도 매칭 완료 알림을 받고 게임 화면으로 넘어가게 했습니다.")])),
  ("arch", "인프라 1 · 아키텍처", '''<p>게임 서버와 매칭 서버를 서로 다른 VPC로 나누고, 서울 리전에 장애가 생길 때를 대비해 도쿄 리전에 같은 구조를 준비했습니다.</p>
 <h3>서울 리전 (Primary)</h3>''' + fig("wagu-arch.webp","서울 리전(Primary) 아키텍처") + '''<dl class="kv">
 <div><dt>요청 흐름</dt><dd>사용자 → Route 53 → CloudFront. 프론트엔드 정적 파일은 S3에서 내려줍니다.</dd></div>
@@ -319,10 +325,10 @@ detail(P["waguwagu"], "팀 프로젝트, 4명",
   ["DB·캐시","Amazon Aurora MySQL, ElastiCache for Valkey"],["컨테이너","Docker, Amazon EKS, Agones"],
   ["인프라","CloudFormation, Terraform, S3, CloudFront, Route 53"],["배포 자동화","Jenkins, Amazon ECR, ArgoCD"],
   ["메시징","Amazon SQS"],["모니터링","Prometheus, Grafana, Loki, CloudWatch, X-Ray"]])),
- ("learned", "배운 점", '''<p>실시간 게임이라 점수는 게임 서버의 방 상태에서 바로 갱신해 화면에 보내고, DB에는 게임이 끝나는 순간 최종 점수만 저장하도록 나눴습니다. 화면에 즉시 보여야 하는 값과 기록으로 남길 값을 따로 다뤄야 한다는 것을 알게 됐습니다.</p>
-<p>랭킹은 같은 계정이라도 판마다 닉네임을 새로 정하기 때문에, 계정 하나에 점수를 덮어쓰지 않고 플레이 시각과 점수로 한 판씩 기록을 남겼습니다. 주간 랭킹은 DynamoDB 테이블을 주 단위 키로 나누고 TTL로 지난 기록이 자동으로 지워지게 해서, 따로 초기화 작업을 돌리지 않아도 되게 했습니다. 이후 게임 결과는 SQS 대기열을 거쳐 DB에 저장하도록 바뀌었고, 대기열 인프라는 제가 CloudFormation으로 만들었습니다.</p>
-<p>가장 어려웠던 건 WebSocket과 Redis 연결이었습니다. 매칭 서버 Pod가 여러 개가 되자, 플레이어가 연결된 Pod와 매칭을 끝낸 Pod가 달라 매칭 완료 알림이 일부 플레이어에게만 갔습니다. Socket.IO Redis Adapter를 붙이고, 소켓 ID 대신 사용자별 room으로 알림을 보내도록 바꿔서 어느 Pod에 연결돼 있어도 알림을 받게 했습니다.</p>
-<p>인프라는 CloudFormation으로 만들고 지우면서 자원 사이의 의존 순서를 익혔습니다.</p>'''),
+ ("learned", "배운 점", '''<p>가장 오래 고민한 것은 게임 도중 접속이 끊기는 상황이었습니다. 하나를 고치면 다른 상황에서 새 문제가 나타나 쉽지 않았고, 그만큼 실시간 서비스는 정상적으로 동작할 때보다 연결이 끊기고 순서가 어긋날 때를 먼저 생각해야 한다는 것을 알게 됐습니다.</p>
+<p>실시간 게임이라 점수는 게임 서버의 방 상태에서 바로 갱신해 화면에 보내고, DB에는 게임이 끝나는 순간 최종 점수만 저장하도록 나눴습니다. 화면에 즉시 보여야 하는 값과 기록으로 남길 값을 따로 다뤄야 했습니다.</p>
+<p>랭킹은 같은 계정이라도 판마다 닉네임을 새로 정하기 때문에, 계정 하나에 점수를 덮어쓰지 않고 플레이 시각과 점수로 한 판씩 기록을 남겼습니다. 첫 버전은 DynamoDB 테이블을 주 단위 키로 나누고 TTL로 지난 기록이 자동으로 지워지게 했습니다. 이후 재해 복구를 위한 멀티리전 구성을 준비하며 팀에서 Aurora MySQL로 옮겼고, 게임 결과는 SQS 대기열을 거쳐 DB에 저장하도록 바뀌었습니다. 대기열 인프라는 제가 CloudFormation으로 만들었습니다.</p>
+<p>WebSocket과 Redis 연결도 어려웠습니다. 매칭 서버 Pod가 여러 개가 되자 매칭 완료 알림이 일부 플레이어에게만 갔고, Socket.IO Redis Adapter와 사용자별 room으로 어느 Pod에 연결돼 있어도 알림을 받게 했습니다.</p>'''),
  ])
 
 # ---------- HOLO ----------
@@ -368,10 +374,29 @@ detail(P["holo"], "공모전 제출작, 2명",
 <p>다시 한다면 검색 API가 돌려준 결과, 인허가 데이터와 매칭한 결과, 카테고리 필터를 거친 결과를 단계별로 로그에 남겨 어디에서 가게가 빠지는지부터 확인하겠습니다. 공공데이터와 외부 검색 결과를 이어 붙이는 구조에서는 두 데이터가 가게를 서로 다르게 부를 수 있다는 점도 함께 살펴보려 합니다.</p>'''),
  ])
 
+# ---------- GitNote ----------
+detail(P["gitnote"], "부트캠프 팀 프로젝트, 6명",
+ [("GitHub 저장소", "https://github.com/Commit-to-Report/Git_Note")],
+ "커밋 기록을 Amazon S3에 저장·조회하는 REST API, 커밋 목록 화면",
+ [
+ ("overview", "프로젝트 개요", '''<blockquote>GitHub 커밋을 조회해 AI 보고서로 정리해 주는 웹 서비스</blockquote>
+<p>GitHub로 로그인해 저장소의 커밋을 기간별로 조회하고, Gemini로 보고서를 만들어 주는 웹 서비스입니다. 멋쟁이사자처럼 클라우드 4기에서 여섯 명이 만들었습니다.</p>
+<dl class="kv"><div><dt>기간</dt><dd>2025.11 ~ 2025.12</dd></div><div><dt>인원</dt><dd>6명</dd></div><div><dt>역할</dt><dd>Backend · Frontend</dd></div></dl>'''),
+ ("role", "담당 작업", '''<dl class="kv">
+<div><dt>S3 API</dt><dd>커밋 기록을 S3에 저장하고 조회하는 REST API를 만들었습니다. Controller와 Service를 나누고 Spring Cloud AWS의 <code>S3Template</code>과 AWS SDK의 <code>S3Client</code>를 사용했습니다.</dd></div>
+<div><dt>저장 경로</dt><dd>저장 경로를 사용자별로 나누고, 같은 이름의 파일이 있으면 번호를 붙여 기존 기록이 덮어써지지 않게 했습니다.</dd></div>
+<div><dt>목록 화면</dt><dd>커밋 목록 화면의 레이아웃과 다크 모드를 만들었습니다.</dd></div>
+</dl>'''),
+ ("trouble", "문제 해결", case("비공개 S3 파일을 화면에서 열 수 없는 문제",[
+  ("상황","저장한 파일은 비공개 상태라 주소만으로는 화면에서 열 수 없었습니다."),
+  ("해결","버킷을 공개하는 대신 <code>S3Presigner</code>로 10분 동안만 유효한 Presigned URL을 발급했습니다."),
+  ("결과","버킷은 비공개로 두고 필요한 파일만 잠시 열람할 수 있게 했습니다.")])),
+ ])
+
 # ---------- MEMORISE ----------
 detail(P["memorise"], "졸업작품, 3명",
  [("GitHub 저장소", "https://github.com/MEMORISE-25-1/memorise")],
- "Kotlin 앱 전체 구조, 메모·필기 파일 관리, PDF 위 필기, Amazon S3·Cognito 연동, 수식 인식·계산 기능 통합과 테스트",
+ "Jetpack Compose 앱 전체 구조, PDF 불러오기·필기·내보내기, 필기 데이터 저장, Amazon S3 파일 관리, Cognito 로그인, 수식 인식·계산 API 연동",
  [
  ("overview", "프로젝트 개요", '''<blockquote>손글씨 수식을 인식하고 계산까지 해 주는 필기 앱</blockquote>
 <p>메모 작성, PDF 불러오기와 필기, 파일 저장에 <strong>손글씨 수식 인식·계산</strong> 기능을 하나로 묶은 졸업작품입니다.</p>
@@ -379,14 +404,22 @@ detail(P["memorise"], "졸업작품, 3명",
   gal([("mem-1.webp","노트 목록"),("mem-3.webp","메모 형식 선택"),("mem-5.webp","필기 도구"),("mem-6.webp","텍스트 입력"),("mem-7.webp","수식 인식 결과"),("mem-8.webp","계산기: 방정식 풀이"),("mem-10.webp","계산기: 수식 기록"),("mem-11.webp","이름 수정, PDF 저장")], 420)),
  ("features", "주요 기능", table(["기능","설명"],[
   ["필기·메모","펜, 형광펜, 지우개와 색상으로 필기하고 텍스트를 함께 입력합니다."],
-  ["PDF 필기","PDF를 불러와 문서 위에 바로 필기하고 PDF로 저장합니다."],
+  ["PDF 필기","기기에서 PDF를 골라 불러오고, 페이지 위에 필기한 뒤 필기와 텍스트를 합친 새 PDF로 내보냅니다."],
   ["수식 인식","손글씨 수식을 ML Kit과 Mathpix API로 인식합니다."],
   ["수식 계산","인식한 수식을 SymPy로 풀고 계산 기록을 남깁니다."],
   ["파일 저장·로그인","Amazon S3에 파일을 저장하고 Cognito로 로그인합니다."]])),
  ("stack", "기술 스택", table(["분야","기술"],[
-  ["앱 개발","Kotlin, Android Studio"],["문자·수식 인식","ML Kit, Mathpix API"],["수식 계산","Python, SymPy"],
+  ["앱 개발","Kotlin, Jetpack Compose, Android Studio"],["PDF 처리","Android PdfRenderer, PdfDocument"],["비동기·통신","Kotlin Coroutines, Retrofit, Gson"],["문자·수식 인식","ML Kit, Mathpix API"],["수식 계산","Python, SymPy"],
   ["파일 저장","Amazon S3"],["로그인·인증","Amazon Cognito"]])),
- ("role", "담당 작업", '''<ul><li>Kotlin으로 Android 앱 전체 구조 구성</li><li>메모와 필기 파일 관리 기능 구현</li><li>PDF 불러오기와 문서 위 필기 기능 구현</li><li>Amazon S3로 파일 저장·불러오기 연동</li><li>Amazon Cognito로 로그인·인증 연동</li><li>수식 인식·계산 기능을 앱에 통합하고 테스트</li></ul>'''),
+ ("role", "담당 작업", '''<dl class="kv">
+<div><dt>앱 구조</dt><dd>Kotlin과 Jetpack Compose로 노트 목록, 필기, PDF, 계산기 화면을 구성하고 화면 사이의 흐름을 잡았습니다.</dd></div>
+<div><dt>PDF 불러오기</dt><dd>시스템 파일 선택기(<code>OpenDocument</code>)로 기기의 PDF를 고르면, <code>PdfRenderer</code>로 페이지를 이미지로 그려 그 위에 펜으로 필기할 수 있게 했습니다.</dd></div>
+<div><dt>PDF 내보내기</dt><dd>"PDF로 저장"을 누르면 원본 페이지를 비트맵으로 그리고 손글씨 선과 텍스트를 덧그린 뒤, <code>PdfDocument</code>로 페이지를 모아 새 PDF 파일을 만들었습니다. Android 기본 PDF API를 이용했습니다.</dd></div>
+<div><dt>필기 저장</dt><dd>손글씨 선의 좌표·색상·굵기와 입력한 텍스트를 Gson으로 JSON으로 바꿔 저장하고, 다시 열 때 그대로 그리게 했습니다.</dd></div>
+<div><dt>S3 파일 관리</dt><dd>파일을 사용자별 경로로 나눠 Amazon S3에 저장하고 목록 조회, 다운로드, 삭제를 구현했습니다. S3에는 이름 변경 기능이 없어 새 이름으로 복사한 뒤 원본을 지우는 방식으로 만들고, 코루틴으로 백그라운드에서 처리해 화면이 멈추지 않게 했습니다.</dd></div>
+<div><dt>로그인</dt><dd>Amazon Cognito로 회원가입, 이메일 인증, 로그인을 연동했습니다.</dd></div>
+<div><dt>수식 인식·계산</dt><dd>Retrofit으로 Mathpix 수식 인식 API와 SymPy 계산 서버를 호출해 결과를 화면에 보여 주고, 기능을 앱에 통합해 테스트했습니다.</dd></div>
+</dl>'''),
  ("trouble", "문제 해결", case("다시 로그인하면 손글씨가 보이지 않는 문제",[
   ("문제","손글씨를 저장하고 다시 로그인하면 텍스트는 남아 있는데 손글씨만 보이지 않았습니다."),
   ("확인","저장된 JSON의 좌표를 출력해 손글씨 데이터가 남아 있음을 확인하고, 화면에 그리는 과정의 색상 처리를 점검했습니다."),
