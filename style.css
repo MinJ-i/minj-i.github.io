@@ -203,3 +203,4 @@ dialog .x{position:fixed;top:14px;right:14px;width:44px;height:44px;border-radiu
 .feat .frole{font-size:13.5px;color:var(--acc);font-weight:700;margin:0 0 6px}
 .feat p{font-size:14.5px;margin:0;line-height:1.7}
 @media(max-width:600px){.feat{grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px}}
+.vid{margin:4px 0 18px}.vid video{width:100%;border-radius:10px;border:1px solid var(--line);background:#000;display:block}.vid figcaption{font-size:13px;color:var(--mut,#667);margin-top:6px}

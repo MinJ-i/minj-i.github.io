@@ -49,14 +49,14 @@
 <hr>
 <h2 id="overview" class="first">프로젝트 개요</h2><blockquote>GitHub 커밋을 조회해 AI 보고서로 정리해 주는 웹 서비스</blockquote>
 <p>GitHub로 로그인해 저장소의 커밋을 기간별로 조회하고, Gemini로 보고서를 만들어 주는 웹 서비스입니다. 멋쟁이사자처럼 클라우드 4기에서 여섯 명이 만들었습니다.</p>
-<dl class="kv"><div><dt>기간</dt><dd>2025.11 ~ 2025.12</dd></div><div><dt>인원</dt><dd>6명</dd></div><div><dt>역할</dt><dd>Backend · Frontend</dd></div></dl><h2 id="role">담당 작업</h2><dl class="kv">
+<dl class="kv"><div><dt>기간</dt><dd>2025.11 ~ 2025.12</dd></div><div><dt>인원</dt><dd>6명</dd></div><div><dt>역할</dt><dd>Backend · Frontend</dd></div></dl><div class="gal" style="--h:300px"><div class="nav"><button type="button" data-d="-1" aria-label="이전 화면">‹</button><button type="button" data-d="1" aria-label="다음 화면">›</button></div><div class="row"><figure><img src="../img/gn-1.webp" alt="GitHub 로그인 시작 화면" loading="lazy"><figcaption>GitHub 로그인 시작 화면</figcaption></figure><figure><img src="../img/gn-2.webp" alt="기간별 커밋 조회와 S3 저장" loading="lazy"><figcaption>기간별 커밋 조회와 S3 저장</figcaption></figure><figure><img src="../img/gn-3.webp" alt="S3에 저장한 나의 커밋 목록" loading="lazy"><figcaption>S3에 저장한 나의 커밋 목록</figcaption></figure><figure><img src="../img/gn-4.webp" alt="커밋 목록 다크 모드" loading="lazy"><figcaption>커밋 목록 다크 모드</figcaption></figure><figure><img src="../img/gn-5.webp" alt="Gemini로 만든 커밋 보고서" loading="lazy"><figcaption>Gemini로 만든 커밋 보고서</figcaption></figure></div></div><h2 id="arch">아키텍처</h2><p>팀이 설계한 AWS 구성입니다. 사용자는 CloudFront로 들어와 ALB를 거쳐, 두 가용 영역의 Private Subnet에서 돌아가는 ECS Fargate 컨테이너에 연결됩니다. 보고서 메타데이터는 DynamoDB, 커밋 기록 파일은 S3에 나눠 저장하고, EventBridge Scheduler가 Lambda를 실행해 정해진 주기마다 SES로 보고서 알림 메일을 보냅니다. 코드를 올리면 GitHub Actions가 이미지를 빌드해 ECR에 올리고 Fargate 서비스가 갱신됩니다.</p><figure class="fig"><img src="../img/gn-arch.webp" alt="GitNote 전체 아키텍처 (팀 설계서)" loading="lazy"><figcaption>GitNote 전체 아키텍처 (팀 설계서) · 누르면 크게 보기</figcaption></figure><h2 id="role">담당 작업</h2><dl class="kv">
 <div><dt>S3 API</dt><dd>커밋 기록을 S3에 저장하고 조회하는 REST API를 만들었습니다. Controller와 Service를 나누고 Spring Cloud AWS의 <code>S3Template</code>과 AWS SDK의 <code>S3Client</code>를 사용했습니다.</dd></div>
 <div><dt>저장 경로</dt><dd>저장 경로를 사용자별로 나누고, 같은 이름의 파일이 있으면 번호를 붙여 기존 기록이 덮어써지지 않게 했습니다.</dd></div>
 <div><dt>목록 화면</dt><dd>커밋 목록 화면의 레이아웃과 다크 모드를 만들었습니다.</dd></div>
 </dl><h2 id="trouble">문제 해결</h2><h3>비공개 S3 파일을 화면에서 열 수 없는 문제</h3><dl class="kv"><div><dt>상황</dt><dd>저장한 파일은 비공개 상태라 주소만으로는 화면에서 열 수 없었습니다.</dd></div><div><dt>해결</dt><dd>버킷을 공개하는 대신 <code>S3Presigner</code>로 10분 동안만 유효한 Presigned URL을 발급했습니다.</dd></div><div><dt>결과</dt><dd>버킷은 비공개로 두고 필요한 파일만 잠시 열람할 수 있게 했습니다.</dd></div></dl>
     <div class="foot">© 2026 송민지</div>
     </main>
-    <nav class="toc" aria-label="목차"><b>목차</b><ol><li><a href="#overview">프로젝트 개요</a></li><li><a href="#role">담당 작업</a></li><li><a href="#trouble">문제 해결</a></li></ol><a class="up" href="#top">↑ 맨 위로</a></nav>
+    <nav class="toc" aria-label="목차"><b>목차</b><ol><li><a href="#overview">프로젝트 개요</a></li><li><a href="#arch">아키텍처</a></li><li><a href="#role">담당 작업</a></li><li><a href="#trouble">문제 해결</a></li></ol><a class="up" href="#top">↑ 맨 위로</a></nav>
   </div>
 </div>
 </div>

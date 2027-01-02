@@ -258,7 +258,8 @@ detail(P["waguwagu"], "팀 프로젝트, 4명",
  [
  ("overview", "프로젝트 개요", '''<blockquote>팩맨을 바탕으로 최대 5명이 함께 즐기는 실시간 멀티플레이 웹 게임</blockquote>
 <p>멋쟁이사자처럼 클라우드 엔지니어링 4기 최종 프로젝트입니다. 기존 공개 코드는 고칠 범위가 커서 팀에서 게임을 <strong>새로 구현</strong>했고, 매칭 서버와 게임 서버를 분리해 실시간 매칭, 게임 진행, 결과 저장과 랭킹을 <strong>AWS 위에</strong> 구성했습니다.</p>
-<dl class="kv"><div><dt>기간</dt><dd>2025.12 ~ 2026.01 (6주)</dd></div><div><dt>인원</dt><dd>4명</dd></div><div><dt>역할</dt><dd>Backend · Frontend · DB Migration</dd></div></dl>''' +
+<dl class="kv"><div><dt>기간</dt><dd>2025.12 ~ 2026.01 (6주)</dd></div><div><dt>인원</dt><dd>4명</dd></div><div><dt>역할</dt><dd>Backend · Frontend · DB Migration</dd></div></dl>
+<figure class="vid"><video controls playsinline preload="none" poster="../img/wagu-demo.webp"><source src="../img/wagu-demo.mp4" type="video/mp4"></video><figcaption>시연 영상: 로그인 → 닉네임 입력 → 매칭 대기 → 실시간 게임 플레이 (1분 30초)</figcaption></figure>''' +
   gal([("wagu-1.webp","메인 화면"),("wagu-4.webp","게임 플레이"),("wagu-5.webp","게임 진행과 실시간 점수판"),("wagu-6.webp","게임 종료 결과"),("wagu-8.webp","메인 화면 주간 랭킹"),("wagu-3.webp","매칭 대기")], 300)),
  ("role", "담당 작업", '''<h3>실시간 통신과 게임 서버</h3>
 <dl class="kv">
@@ -381,7 +382,9 @@ detail(P["gitnote"], "부트캠프 팀 프로젝트, 6명",
  [
  ("overview", "프로젝트 개요", '''<blockquote>GitHub 커밋을 조회해 AI 보고서로 정리해 주는 웹 서비스</blockquote>
 <p>GitHub로 로그인해 저장소의 커밋을 기간별로 조회하고, Gemini로 보고서를 만들어 주는 웹 서비스입니다. 멋쟁이사자처럼 클라우드 4기에서 여섯 명이 만들었습니다.</p>
-<dl class="kv"><div><dt>기간</dt><dd>2025.11 ~ 2025.12</dd></div><div><dt>인원</dt><dd>6명</dd></div><div><dt>역할</dt><dd>Backend · Frontend</dd></div></dl>'''),
+<dl class="kv"><div><dt>기간</dt><dd>2025.11 ~ 2025.12</dd></div><div><dt>인원</dt><dd>6명</dd></div><div><dt>역할</dt><dd>Backend · Frontend</dd></div></dl>''' +
+  gal([("gn-1.webp","GitHub 로그인 시작 화면"),("gn-2.webp","기간별 커밋 조회와 S3 저장"),("gn-3.webp","S3에 저장한 나의 커밋 목록"),("gn-4.webp","커밋 목록 다크 모드"),("gn-5.webp","Gemini로 만든 커밋 보고서")], 300)),
+ ("arch", "아키텍처", '''<p>팀이 설계한 AWS 구성입니다. 사용자는 CloudFront로 들어와 ALB를 거쳐, 두 가용 영역의 Private Subnet에서 돌아가는 ECS Fargate 컨테이너에 연결됩니다. 보고서 메타데이터는 DynamoDB, 커밋 기록 파일은 S3에 나눠 저장하고, EventBridge Scheduler가 Lambda를 실행해 정해진 주기마다 SES로 보고서 알림 메일을 보냅니다. 코드를 올리면 GitHub Actions가 이미지를 빌드해 ECR에 올리고 Fargate 서비스가 갱신됩니다.</p>''' + fig("gn-arch.webp","GitNote 전체 아키텍처 (팀 설계서)")),
  ("role", "담당 작업", '''<dl class="kv">
 <div><dt>S3 API</dt><dd>커밋 기록을 S3에 저장하고 조회하는 REST API를 만들었습니다. Controller와 Service를 나누고 Spring Cloud AWS의 <code>S3Template</code>과 AWS SDK의 <code>S3Client</code>를 사용했습니다.</dd></div>
 <div><dt>저장 경로</dt><dd>저장 경로를 사용자별로 나누고, 같은 이름의 파일이 있으면 번호를 붙여 기존 기록이 덮어써지지 않게 했습니다.</dd></div>
