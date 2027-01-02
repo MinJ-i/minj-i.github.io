@@ -131,9 +131,9 @@ def PHOTO(r):
 
 
 FEATURED = [
- ("holo", "holo-1.webp", "Android 앱 · 공공데이터 가공", "음식점 인허가 CSV를 Python으로 정제하고 좌표를 변환해 지도에 올렸고, 면적·지하철 혼잡도·카테고리로 혼밥 점수를 계산했습니다."),
- ("waguwagu", "wagu-4.webp", "Backend · Frontend · DB Migration", "Redis 락으로 여러 Pod의 중복 매칭을 막고, heartbeat와 watchdog으로 끊긴 플레이어 세션을 복구했습니다. 매칭 VPC·RDS·ElastiCache 등을 CloudFormation으로 작성했습니다."),
- ("memorise", "mem-7.webp", "Android 앱 구조 · S3·Cognito 연동", "Kotlin으로 앱 구조를 잡고 PDF 필기와 파일 관리를 만들었으며, S3 저장과 Cognito 로그인을 연동했습니다."),
+ ("holo", "icon-holo.webp", "Android 앱 · 공공데이터 가공", "음식점 인허가 CSV를 Python으로 정제하고 좌표를 변환해 지도에 올렸고, 면적·지하철 혼잡도·카테고리로 혼밥 점수를 계산했습니다."),
+ ("waguwagu", "icon-waguwagu.webp", "Backend · Frontend · DB Migration", "게임 도중 접속이 끊겨도 남은 플레이어의 게임이 이어지도록 퇴장 처리를 정리하고, Redis 락으로 여러 Pod의 중복 매칭을 막았습니다. 매칭 VPC·RDS·ElastiCache 등을 CloudFormation으로 작성했습니다."),
+ ("memorise", "icon-memorise.webp", "Android 앱 구조 · S3·Cognito 연동", "Kotlin으로 앱 구조를 잡고 PDF 필기와 파일 관리를 만들었으며, S3 저장과 Cognito 로그인을 연동했습니다."),
 ]
 def feat():
     out = []
